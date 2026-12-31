@@ -1,19 +1,18 @@
 package me.oczi.bukkit.internal.commandflow.parts;
 
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.exception.ArgumentParseException;
-import me.fixeddev.commandflow.exception.NoMoreArgumentsException;
-import me.fixeddev.commandflow.stack.ArgumentStack;
 import me.oczi.bukkit.other.exceptions.ConditionException;
 import me.oczi.bukkit.utils.Commands;
 import me.oczi.bukkit.utils.Messages;
-import net.kyori.text.Component;
-import net.kyori.text.TextComponent;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.exception.ArgumentParseException;
+import team.unnamed.commandflow.exception.NoMoreArgumentsException;
+import team.unnamed.commandflow.stack.ArgumentStack;
 
 import java.lang.reflect.Type;
 import java.util.Collections;
@@ -27,7 +26,7 @@ public class LocationPart extends MargaretAbstractPart {
 
   @Override
   public @Nullable Component getLineRepresentation() {
-    return TextComponent.of(
+    return Component.text(
         String.format(
             "<%s> <%s> <%s>",
             "x", "y", "z"));
@@ -65,7 +64,6 @@ public class LocationPart extends MargaretAbstractPart {
         new Location(world, x, y, z));
   }
 
-  @Override
   public Type getType() {
     return Location.class;
   }

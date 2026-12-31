@@ -1,8 +1,8 @@
 package me.oczi.bukkit.internal.commandflow.parts;
 
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.part.ArgumentPart;
-import me.fixeddev.commandflow.stack.ArgumentStack;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.part.ArgumentPart;
+import team.unnamed.commandflow.stack.ArgumentStack;
 
 import java.util.Collections;
 import java.util.List;

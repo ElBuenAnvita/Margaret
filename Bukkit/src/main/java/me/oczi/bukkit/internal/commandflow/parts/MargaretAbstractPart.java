@@ -1,12 +1,12 @@
 package me.oczi.bukkit.internal.commandflow.parts;
 
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.exception.ArgumentParseException;
-import me.fixeddev.commandflow.stack.ArgumentStack;
-import net.kyori.text.Component;
-import net.kyori.text.TextComponent;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.exception.ArgumentParseException;
+import team.unnamed.commandflow.part.CommandPart;
+import team.unnamed.commandflow.stack.ArgumentStack;
 
 import java.util.List;
 
@@ -28,7 +28,7 @@ public abstract class MargaretAbstractPart
   public @Nullable Component getLineRepresentation() {
     return component
         ? null
-        : TextComponent.of("<" + name + ">");
+        : Component.text("<" + name + ">");
   }
 
   protected String nextIfPresent(ArgumentStack stack) {
@@ -51,6 +51,13 @@ public abstract class MargaretAbstractPart
   }
 
   @Override
+  public List<?> parseValue(CommandContext context,
+                            ArgumentStack stack,
+                            CommandPart caller)
+      throws ArgumentParseException {
+    return parseValue(context, stack);
+  }
+
   public abstract List<?> parseValue(CommandContext context,
                                      ArgumentStack stack)
       throws ArgumentParseException;

@@ -1,12 +1,10 @@
 general:
 
   ## Database Type.
-  ## Available databases:
-  ## - H2
+  ## Available databases (bundled with Spigot/Paper):
   ## - SQLite
-  ## - Postgresql
-  ## - MySQL
-  database-type: H2
+  ## - MySQL (also compatible with MariaDB)
+  database-type: SQLite
 
   ## Set the mode of Database.
   ## Modes:

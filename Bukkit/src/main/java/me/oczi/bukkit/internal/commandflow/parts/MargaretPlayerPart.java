@@ -1,8 +1,8 @@
 package me.oczi.bukkit.internal.commandflow.parts;
 
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.exception.ArgumentParseException;
-import me.fixeddev.commandflow.stack.ArgumentStack;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.exception.ArgumentParseException;
+import team.unnamed.commandflow.stack.ArgumentStack;
 import me.oczi.bukkit.objects.player.MargaretPlayer;
 import me.oczi.bukkit.other.exceptions.ConditionException;
 import me.oczi.bukkit.utils.MargaretPlayers;
@@ -50,8 +50,7 @@ public class MargaretPlayerPart extends MargaretAbstractPart {
     return Collections.singletonList(player);
   }
 
-  @Override
-  public Type getType() {
+    public Type getType() {
     return MargaretPlayer.class;
   }
 }

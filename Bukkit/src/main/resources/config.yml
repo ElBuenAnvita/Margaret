@@ -1,11 +1,6 @@
 
 player:
 
-  ## Authenticate any player's name
-  ## that not match with her name in database.
-  ## Not work in Server offline-mode.
-  player-authentication: true
-
   ## Maximum of proposals per user.
   maximum-proposals: 12
 
@@ -95,12 +90,6 @@ cache:
   cache-max-entries: 20
 
 other:
-
-  ## Set the plugin in offline mode.
-  ## Will not download any dependency, and just load their files
-  ## in the lib folder if exists.
-  ## If not, the plugin will be disabled.
-  offline-mode: false
 
   ## Activates debugging tools and other things
   ## to test the plugin.

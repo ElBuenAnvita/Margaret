@@ -40,10 +40,7 @@ public final class MargaretYamlStorage {
 
   private static boolean debugMode;
   private static boolean announcePartner;
-  private static boolean playerAuthentication;
-  private static boolean validatePlayerAuthentication;
   private static boolean updateCheck;
-  private static boolean offlineMode;
 
   public static void generateYamlFiles(JavaPlugin plugin) {
     MargaretYamlStorage.plugin = plugin;
@@ -103,7 +100,6 @@ public final class MargaretYamlStorage {
 
     debugMode = mainConfig.getBoolean("other.debug-mode", false);
     updateCheck = mainConfig.getBoolean("other.update-check", false);
-    offlineMode = mainConfig.getBoolean("other.offline-mode", false);
     announcePartner = mainConfig.getBoolean("partnership.announce-partnership", false);
   }
 
@@ -154,27 +150,8 @@ public final class MargaretYamlStorage {
     return announcePartner;
   }
 
-  public static boolean isPlayerAuthentication() {
-    if (!validatePlayerAuthentication) {
-      playerAuthentication = mainConfig
-          .getBoolean("player.player-authentication", true);
-      if (!Bukkit.getOnlineMode() && playerAuthentication) {
-        MessageUtils.warning(
-            "Cannot activate player authentication in offline mode.",
-            "Set Player authentication to false.");
-        playerAuthentication = false;
-      }
-      validatePlayerAuthentication = true;
-    }
-    return playerAuthentication;
-  }
-
   public static boolean isUpdateCheck() {
     return updateCheck;
-  }
-
-  public static boolean isOfflineMode() {
-    return offlineMode;
   }
 
   public static List<String> getAllowedRelations() {

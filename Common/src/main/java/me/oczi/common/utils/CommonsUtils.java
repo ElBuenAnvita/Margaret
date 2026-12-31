@@ -16,6 +16,22 @@ import java.util.regex.Pattern;
  */
 public interface CommonsUtils {
 
+  Object[] EMPTY_OBJECT_ARRAY = new Object[0];
+  String[] EMPTY_STRING_ARRAY = new String[0];
+
+  /**
+   * Capitalize the first character of a string.
+   *
+   * @param str String to capitalize.
+   * @return Capitalized string, or the original string if null or empty.
+   */
+  static String capitalize(String str) {
+    if (isNullOrEmpty(str)) {
+      return str;
+    }
+    return Character.toTitleCase(str.charAt(0)) + str.substring(1);
+  }
+
   /**
    * Regex to check another regex.
    */

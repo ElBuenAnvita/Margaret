@@ -60,9 +60,12 @@ public interface SoundUtils {
 
   static void playSound(Player player,
                         VersionSound sound) {
+    if (player == null) {
+      return;
+    }
     player.playSound(player.getLocation(),
-        sound.getBukkitSound(),
-        4,
-        0);
+        sound.getSoundKey(),
+        4.0f,
+        1.0f);
   }
 }

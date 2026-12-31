@@ -17,8 +17,8 @@ import me.oczi.bukkit.utils.settings.EnumSetting;
 import me.oczi.common.api.collections.TypePair;
 import me.oczi.common.api.collections.TypePairImpl;
 import me.oczi.common.storage.sql.dsl.result.SqlObject;
-import net.kyori.text.TextComponent;
-import net.kyori.text.format.TextColor;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -255,12 +255,12 @@ public final class MargaretPlayers {
       MargaretPlayer margaretPlayer2) {
     // Hardcoded commands
     TextComponent acceptComponent = MessageUtils
-        .messageOf(Messages.PROPOSAL_ACCEPT, TextColor.GREEN,
+        .messageOf(Messages.PROPOSAL_ACCEPT, NamedTextColor.GREEN,
             MessageUtils.hoverTextOf(
                 Messages.PROPOSAL_ACCEPT_HOVER, playerName1),
             "/mr prop accept " + playerName1);
     TextComponent denyComponent = MessageUtils
-        .messageOf(Messages.PROPOSAL_DENY, TextColor.RED,
+        .messageOf(Messages.PROPOSAL_DENY, NamedTextColor.RED,
             MessageUtils.hoverTextOf(
                 Messages.PROPOSAL_DENY_HOVER, playerName1),
             "/mr prop decline " + playerName1);

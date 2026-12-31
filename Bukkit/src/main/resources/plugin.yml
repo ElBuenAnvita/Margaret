@@ -1,6 +1,7 @@
 name: Margaret
 main: me.oczi.bukkit.MargaretMain
 version: "${project.version}"
+api-version: "1.13"
 author: _OcZi
 prefix: MG
 website: https://github.com/OcZi/Margaret

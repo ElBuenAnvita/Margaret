@@ -1,14 +1,14 @@
 package me.oczi.bukkit.internal.commandflow.components;
 
 import com.google.common.base.CaseFormat;
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.command.Command;
-import me.fixeddev.commandflow.usage.UsageBuilder;
 import me.oczi.bukkit.utils.Commands;
 import me.oczi.bukkit.utils.MessageUtils;
 import me.oczi.bukkit.utils.Messages;
-import net.kyori.text.Component;
-import net.kyori.text.TextComponent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.command.Command;
+import team.unnamed.commandflow.usage.UsageBuilder;
 
 import java.util.Arrays;
 
@@ -29,13 +29,14 @@ public class MargaretUsageBuilder implements UsageBuilder {
     Component description = Commands.getTranslatedDescription(command);
 
     if (partComponents == null) {
-      partComponents = TextComponent.empty();
+      partComponents = Component.empty();
     }
     if (MessageUtils.isNullOrEmpty(description)) {
       description = MessageUtils.messageOf(Messages.UNKNOWN_DESC);
     }
-    TextComponent component = TextComponent.builder(label)
-        .append(" ")
+    TextComponent component = Component.text()
+        .content(label)
+        .append(Component.text(" "))
         .append(formatPart(partComponents))
         .build();
     return MessageUtils.composeComponent(labelComponent,
@@ -48,16 +49,16 @@ public class MargaretUsageBuilder implements UsageBuilder {
       return component;
     }
     String[] parts = MessageUtils.toLegacy(component).split("<");
-    TextComponent.Builder builder = TextComponent.builder();
+    TextComponent.Builder builder = Component.text();
     for (int i = 0; i < parts.length; i++) {
       String part = parts[i];
       if (i > 0) {
         part = "<" + part;
       }
-      builder
-          .append(
-          CaseFormat.LOWER_CAMEL.to
-              (CaseFormat.LOWER_HYPHEN, part));
+      builder.append(
+          MessageUtils.fromLegacy(
+              CaseFormat.LOWER_CAMEL.to(
+                  CaseFormat.LOWER_HYPHEN, part)));
     }
     return builder.build();
   }

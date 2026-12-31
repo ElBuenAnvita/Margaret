@@ -1,5 +1,6 @@
 package me.oczi.bukkit.objects;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -86,7 +87,7 @@ public class PartnershipHome implements Home {
 
   @Override
   public String toString() {
-    return Objects.toStringHelper(this)
+    return MoreObjects.toStringHelper(this)
         .add("id", id)
         .add("alias", alias)
         .add("location", location)

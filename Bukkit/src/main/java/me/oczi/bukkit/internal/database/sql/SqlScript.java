@@ -13,7 +13,6 @@ import me.oczi.common.storage.sql.dsl.statements.prepared.PreparedStatement;
 import me.oczi.common.storage.sql.processor.SqlProcessor;
 import me.oczi.common.storage.sql.processor.SqlStatementProcessor;
 import me.oczi.common.utils.CommonsUtils;
-import org.apache.commons.lang.ArrayUtils;
 
 import java.sql.Date;
 import java.time.LocalDate;
@@ -127,7 +126,7 @@ public class SqlScript implements DbScript {
 
     statementProcessor.update(dsl
         .alterTable(MargaretSqlTable.PARTNERSHIP_HOMES_LIST)
-        .addColumns(params.toArray(ArrayUtils.EMPTY_STRING_ARRAY))
+        .addColumns(params.toArray(CommonsUtils.EMPTY_STRING_ARRAY))
         .build());
     statementProcessor.update(dsl
         .update(MargaretSqlTable.SQL_PROPERTIES)

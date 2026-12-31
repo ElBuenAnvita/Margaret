@@ -1,10 +1,11 @@
 package me.oczi.bukkit.internal.commandflow.parts;
 
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.annotated.part.PartFactory;
-import me.fixeddev.commandflow.exception.ArgumentParseException;
-import me.fixeddev.commandflow.part.CommandPart;
-import me.fixeddev.commandflow.stack.ArgumentStack;
+import org.jetbrains.annotations.Nullable;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.annotated.part.PartFactory;
+import team.unnamed.commandflow.exception.ArgumentParseException;
+import team.unnamed.commandflow.part.CommandPart;
+import team.unnamed.commandflow.stack.ArgumentStack;
 
 import java.util.Objects;
 
@@ -34,7 +35,8 @@ public class SingletonPart<T> implements CommandPart {
 
   @Override
   public void parse(CommandContext context,
-                    ArgumentStack stack)
+                    ArgumentStack stack,
+                    @Nullable CommandPart caller)
       throws ArgumentParseException {
     context.setValue(this, object);
   }

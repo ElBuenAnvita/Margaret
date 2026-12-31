@@ -1,6 +1,6 @@
 package me.oczi.bukkit.other.exceptions;
 
-import me.fixeddev.commandflow.exception.ArgumentParseException;
+import team.unnamed.commandflow.exception.ArgumentParseException;
 import me.oczi.bukkit.utils.MessageUtils;
 import me.oczi.bukkit.utils.Messages;
 

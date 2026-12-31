@@ -1,7 +1,7 @@
 package me.oczi.bukkit.utils;
 
-import net.kyori.text.format.TextColor;
-import org.apache.commons.lang.StringUtils;
+import me.oczi.common.utils.CommonsUtils;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -24,11 +24,11 @@ public interface BukkitUtils {
    */
   static String getNameOfItem(ItemStack itemStack) {
     ItemMeta itemMeta = itemStack.getItemMeta();
-    String itemName = itemMeta.hasDisplayName()
+    String itemName = itemMeta != null && itemMeta.hasDisplayName()
         ? itemMeta.getDisplayName()
         : itemStack.getType().name();
     itemName = itemName.toLowerCase();
-    return StringUtils.capitalize(
+    return CommonsUtils.capitalize(
         itemName.replace("_", " "));
   }
 
@@ -82,12 +82,12 @@ public interface BukkitUtils {
   }
 
   /**
-   * Check is a valid ChatColor with TextColor's name.
+   * Check is a valid ChatColor with NamedTextColor's name.
    *
    * @param color Color name to check.
    * @return is valid or not.
    */
   static boolean isChatColor(String color) {
-    return TextColor.NAMES.get(color).isPresent();
+    return color != null && NamedTextColor.NAMES.value(color.toLowerCase()) != null;
   }
 }

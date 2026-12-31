@@ -541,7 +541,7 @@ public final class Partnerships {
 
     PlayerInventory inventorySender = player1.getInventory();
     PlayerInventory inventoryReceiver = player2.getInventory();
-    ItemStack gift = inventorySender.getItemInHand();
+    ItemStack gift = inventorySender.getItemInMainHand();
     checkItem(gift);
 
     inventorySender.remove(gift);

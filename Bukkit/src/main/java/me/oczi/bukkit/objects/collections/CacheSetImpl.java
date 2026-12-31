@@ -81,8 +81,7 @@ public class CacheSetImpl<K> implements CacheSet<K> {
 
   @Override
   public boolean remove(Object key) {
-    cooldownMap.invalidate(key);
-    return true;
+    return cooldownMap.asMap().remove(key) != null;
   }
 
   @Override
@@ -103,8 +102,7 @@ public class CacheSetImpl<K> implements CacheSet<K> {
 
   @Override
   public boolean removeAll(@NotNull Collection<?> collection) {
-    cooldownMap.invalidateAll(collection);
-    return true;
+    return cooldownMap.asMap().keySet().removeAll(collection);
   }
 
   @Override

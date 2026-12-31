@@ -1,23 +1,25 @@
 package me.oczi.bukkit.utils;
 
-import net.kyori.text.format.TextColor;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.ChatColor;
 
 public enum MargaretColor {
 
-  BASE(TextColor.GRAY),
-  RELEVANT(TextColor.DARK_AQUA),
-  IRRELEVANT(TextColor.DARK_GRAY),
-  IMPORTANT(TextColor.BLUE),
-  WARNING(TextColor.RED);
+  BASE(NamedTextColor.GRAY),
+  RELEVANT(NamedTextColor.DARK_AQUA),
+  IRRELEVANT(NamedTextColor.DARK_GRAY),
+  IMPORTANT(NamedTextColor.BLUE),
+  WARNING(NamedTextColor.RED);
 
-  private final TextColor textColor;
+  private final NamedTextColor textColor;
 
-  MargaretColor(TextColor textColor) {
+  MargaretColor(NamedTextColor textColor) {
     this.textColor = textColor;
   }
 
-  public TextColor getDefaultTextColor() { return textColor; }
+  public NamedTextColor getDefaultTextColor() {
+    return textColor;
+  }
 
   public ChatColor getChatColor() {
     return ChatColor.valueOf(textColor.toString().toUpperCase());

@@ -1,140 +1,54 @@
 package me.oczi.bukkit.internal.commandflow.components;
 
-import me.fixeddev.commandflow.CommandManager;
-import me.fixeddev.commandflow.Namespace;
-import me.fixeddev.commandflow.NamespaceImpl;
-import me.fixeddev.commandflow.bukkit.BukkitCommandManager;
-import me.fixeddev.commandflow.bukkit.BukkitCommandWrapper;
-import me.fixeddev.commandflow.command.Command;
-import me.fixeddev.commandflow.exception.*;
-import me.fixeddev.commandflow.translator.Translator;
-import me.fixeddev.commandflow.usage.UsageBuilder;
-import me.oczi.bukkit.utils.Commands;
-import me.oczi.bukkit.utils.MessageUtils;
-import net.kyori.text.Component;
 import org.bukkit.command.CommandSender;
+import org.bukkit.plugin.Plugin;
+import team.unnamed.commandflow.Namespace;
+import team.unnamed.commandflow.bukkit.BukkitCommandManager;
+import team.unnamed.commandflow.bukkit.BukkitCommonConstants;
+import team.unnamed.commandflow.bukkit.PluginBukkitCommandWrapper;
+import team.unnamed.commandflow.command.Command;
+import team.unnamed.commandflow.exception.CommandException;
+import team.unnamed.commandflow.translator.Translator;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class MargaretCommandWrapper extends BukkitCommandWrapper {
-  private final CommandManager commandManager;
-  private final Translator translator;
+public class MargaretCommandWrapper extends PluginBukkitCommandWrapper {
+  public static final String ARGUMENT_LINE_NAMESPACE = "MARGARET_ARGUMENT_LINE";
 
   public MargaretCommandWrapper(Command command,
-                                CommandManager dispatcher,
-                                Translator translator) {
-    super(command, dispatcher, translator);
-    this.commandManager = dispatcher;
-    this.translator = translator;
+                                BukkitCommandManager dispatcher,
+                                Translator translator,
+                                Plugin plugin) {
+    super(command, dispatcher, translator, plugin);
   }
 
   @Override
-  public boolean execute(CommandSender sender, String label, String[] args) {
+  public boolean execute(CommandSender commandSender, String label, String[] args) {
     List<String> argumentLine = new ArrayList<>();
-
     argumentLine.add(getLabel());
     argumentLine.addAll(Arrays.asList(args));
 
-    Namespace namespace = new NamespaceImpl();
-    namespace.setObject(CommandSender.class, BukkitCommandManager.SENDER_NAMESPACE, sender);
+    Namespace namespace = Namespace.create();
+    namespace.setObject(CommandSender.class, BukkitCommonConstants.SENDER_NAMESPACE, commandSender);
+    namespace.setObject(String.class, "label", label);
+    namespace.setObject(List.class, ARGUMENT_LINE_NAMESPACE, argumentLine);
 
     try {
-      return commandManager
-          .execute(namespace, argumentLine);
-    } catch (CommandUsage e) {
-      CommandException exceptionToSend = e;
-      boolean usagePart = false;
-      if (e.getCause() instanceof ArgumentParseException) {
-        exceptionToSend = (ArgumentParseException) e.getCause();
-        usagePart = true;
-      }
-      sendMessageToSender(exceptionToSend, sender, namespace);
-
-      if (usagePart) {
-        return true;
-      }
-      List<String> suggestions = new ArrayList<>();
-      try {
-        suggestions.addAll(
-            commandManager
-                .getSuggestions(
-                    namespace, argumentLine));
-      } catch (NoMoreArgumentsException ignored) {
-      }
-
-      List<String> executionPath =
-          getExecutionPathFromUsage(e);
-      Commands.composeHelpCommand(
-          sender,
-          e.getCommand(),
-          executionPath,
-          suggestions);
-      return true;
-    } catch (InvalidSubCommandException e) {
-      sendMessageToSender(e, sender, namespace);
-      throw new org.bukkit.command.CommandException(
-          "An internal parse exception occurred while executing the command " + getLabel(), e);
-    } catch (ArgumentParseException | NoMoreArgumentsException e) {
-      sendMessageToSender(e, sender, namespace);
-    } catch (NoPermissionsException e) {
-      sendMessageToSender(e,
-          sender,
-          namespace,
-          e.getCommand().getPermission());
-      return true;
+      return commandManager.execute(namespace, argumentLine);
     } catch (CommandException e) {
-      CommandException exceptionToSend = e;
-
-      if (e.getCause() instanceof CommandException) {
-        exceptionToSend = (CommandException) e.getCause();
+      Throwable exceptionToSend = e;
+      Throwable cause = e.getCause();
+      if (cause instanceof org.bukkit.command.CommandException) {
+        throw (org.bukkit.command.CommandException) cause;
       }
-
-      sendMessageToSender(exceptionToSend, sender, namespace);
+      if (cause != null) {
+        exceptionToSend = cause;
+      }
       throw new org.bukkit.command.CommandException(
-          "An unexpected exception occurred while executing the command " + getLabel(), exceptionToSend);
+          "An unexpected exception occurred while executing the command " + label,
+          exceptionToSend);
     }
-
-    return false;
-  }
-
-  private void sendMessageToSender(CommandException exception,
-                                   CommandSender sender,
-                                   Namespace namespace,
-                                   Object... objects) {
-    Component component = exception.getMessageComponent();
-    Component translate = translator.translate(component, namespace);
-    MessageUtils.compose(sender, translate, true, objects);
-  }
-
-  /**
-   * Hack method to get Execution Path
-   * from the usage message component.
-   * <p>
-   * Created because this class not have access to the most recent CommandContext,
-   * but the message generated by {@link UsageBuilder} will expose them.
-   *
-   * @param usage Command usage to get execution path.
-   * @return Execution path as String list.
-   */
-  private List<String> getExecutionPathFromUsage(CommandUsage usage) {
-    String message = MessageUtils.toLegacy(
-        usage.getMessageComponent());
-    int commandSlash = message.indexOf("/") + 1;
-    int argStart = message.indexOf(" <");
-    if (argStart == -1) {
-      argStart = message.indexOf(" [");
-    }
-    message = message
-        .substring(
-            // Get start of execution path
-            // by slash.
-            commandSlash,
-            // Get end of execution path
-            // by the start of their arguments.
-            argStart);
-    return Arrays.asList(
-        message.split(" "));
   }
 }

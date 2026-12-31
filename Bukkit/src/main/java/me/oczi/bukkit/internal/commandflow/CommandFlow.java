@@ -1,8 +1,8 @@
 package me.oczi.bukkit.internal.commandflow;
 
-import me.fixeddev.commandflow.CommandManager;
-import me.fixeddev.commandflow.command.Command;
-import me.fixeddev.commandflow.translator.Translator;
+import team.unnamed.commandflow.CommandManager;
+import team.unnamed.commandflow.command.Command;
+import team.unnamed.commandflow.translator.Translator;
 
 import java.util.Map;
 import java.util.Set;

@@ -1,7 +1,7 @@
 package me.oczi.bukkit.internal.commandflow.components;
 
-import me.fixeddev.commandflow.Namespace;
-import me.fixeddev.commandflow.translator.TranslationProvider;
+import team.unnamed.commandflow.Namespace;
+import team.unnamed.commandflow.translator.TranslationProvider;
 import me.oczi.bukkit.utils.MessageUtils;
 import me.oczi.bukkit.utils.Messages;
 

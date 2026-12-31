@@ -1,7 +1,7 @@
 package me.oczi.bukkit.utils;
 
-import me.fixeddev.commandflow.annotated.part.Key;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
+import team.unnamed.commandflow.annotated.annotation.Sender;
+import team.unnamed.commandflow.annotated.part.Key;
 
 import java.lang.reflect.Type;
 

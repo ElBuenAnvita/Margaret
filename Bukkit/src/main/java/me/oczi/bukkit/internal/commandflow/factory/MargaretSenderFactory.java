@@ -1,8 +1,8 @@
 package me.oczi.bukkit.internal.commandflow.factory;
 
-import me.fixeddev.commandflow.annotated.annotation.OptArg;
-import me.fixeddev.commandflow.annotated.part.PartFactory;
-import me.fixeddev.commandflow.part.CommandPart;
+import team.unnamed.commandflow.annotated.annotation.OptArg;
+import team.unnamed.commandflow.annotated.part.PartFactory;
+import team.unnamed.commandflow.part.CommandPart;
 import me.oczi.bukkit.internal.commandflow.parts.MargaretSenderPart;
 import me.oczi.common.utils.CommonsUtils;
 

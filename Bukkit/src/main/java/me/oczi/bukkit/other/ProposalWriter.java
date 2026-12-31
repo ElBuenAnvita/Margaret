@@ -1,28 +1,24 @@
 package me.oczi.bukkit.other;
 
-import com.github.benmanes.caffeine.cache.CacheWriter;
 import com.github.benmanes.caffeine.cache.RemovalCause;
-import me.oczi.bukkit.objects.collections.CacheSet;
+import com.github.benmanes.caffeine.cache.RemovalListener;
 import me.oczi.bukkit.objects.Proposal;
+import me.oczi.bukkit.objects.collections.CacheSet;
 import me.oczi.bukkit.objects.player.MargaretPlayer;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * {@link CacheWriter} for Proposal {@link CacheSet}.
- * Used as a RemovalListener synchronized.
+ * {@link RemovalListener} for Proposal {@link CacheSet}.
  */
 public class ProposalWriter
-    implements CacheWriter<Proposal, Long> {
+    implements RemovalListener<Proposal, Long> {
 
   @Override
-  public void write(@NonNull Proposal key, @NonNull Long value) {}
-
-  @Override
-  public void delete(@NonNull Proposal proposal,
-                     @Nullable Long value,
-                     @NonNull RemovalCause cause) {
-    if (!proposal.isEmpty()) {
+  public void onRemoval(@Nullable Proposal proposal,
+                        @Nullable Long value,
+                        @NotNull RemovalCause cause) {
+    if (proposal != null && !proposal.isEmpty()) {
       MargaretPlayer margaretPlayer = proposal.getSender();
       if (!margaretPlayer.isEmpty()) {
         margaretPlayer.clearCurrentProposal();

@@ -1,8 +1,8 @@
 package me.oczi.bukkit.internal.commandflow.components;
 
-import me.fixeddev.commandflow.annotated.part.PartInjector;
-import me.fixeddev.commandflow.annotated.part.defaults.DefaultsModule;
-import me.fixeddev.commandflow.bukkit.factory.BukkitModule;
+import team.unnamed.commandflow.annotated.part.PartInjector;
+import team.unnamed.commandflow.annotated.part.defaults.DefaultsModule;
+import team.unnamed.commandflow.bukkit.factory.BukkitModule;
 import me.oczi.bukkit.MargaretMain;
 import me.oczi.bukkit.PluginCore;
 import me.oczi.bukkit.internal.CooldownManager;

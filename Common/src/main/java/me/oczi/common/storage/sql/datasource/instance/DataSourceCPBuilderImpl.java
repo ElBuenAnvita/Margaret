@@ -29,9 +29,21 @@ class DataSourceCPBuilderImpl implements DataSourceCPBuilder{
         "DriverClassName or JdbcUrl is null or empty.",
         driverClassName, jdbcUrl);
 
-    loadDriverClass(driverClassName);
-    hkConfig.setDriverClassName(driverClassName);
+    String resolvedDriver = resolveDriverClassName(driverClassName);
+    loadDriverClass(resolvedDriver);
+    hkConfig.setDriverClassName(resolvedDriver);
     hkConfig.setJdbcUrl(jdbcUrl);
+  }
+
+  private String resolveDriverClassName(String configuredDriver) {
+    if ("com.mysql.jdbc.Driver".equals(configuredDriver)
+        || "com.mysql.cj.jdbc.Driver".equals(configuredDriver)) {
+      if (CommonsUtils.isClassLoaded("com.mysql.cj.jdbc.Driver")) {
+        return "com.mysql.cj.jdbc.Driver";
+      }
+      return "com.mysql.jdbc.Driver";
+    }
+    return configuredDriver;
   }
 
   @Override

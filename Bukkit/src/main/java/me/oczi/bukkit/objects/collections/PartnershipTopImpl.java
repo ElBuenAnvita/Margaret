@@ -37,7 +37,8 @@ public class PartnershipTopImpl
     this.entries = Caffeine.newBuilder()
         .expireAfterWrite(timeout, TimeUnit.SECONDS)
         .maximumSize(MAX_ENTRIES)
-        .writer(new PartnershipTopWriter(this))
+        .removalListener(new PartnershipTopWriter(this))
+        .executor(Runnable::run)
         .build(this::loader);
     this.dbTasks = dbTasks;
     renovate();

@@ -1,12 +1,11 @@
 package me.oczi.bukkit.internal.commandflow.components;
 
-import me.fixeddev.commandflow.Namespace;
-import me.fixeddev.commandflow.translator.TranslationProvider;
-import me.fixeddev.commandflow.translator.Translator;
 import me.oczi.bukkit.utils.MessageUtils;
-import net.kyori.text.Component;
-import net.kyori.text.TextComponent;
-import net.kyori.text.TranslatableComponent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
+import team.unnamed.commandflow.Namespace;
+import team.unnamed.commandflow.translator.TranslationProvider;
+import team.unnamed.commandflow.translator.Translator;
 
 import java.util.function.Function;
 
@@ -34,5 +33,5 @@ public class MargaretTranslator implements Translator {
 
   // Never used.
   @Override
-  public void setConverterFunction(Function<String, TextComponent> stringToComponent) {}
+  public void setConverterFunction(Function<String, Component> stringToComponent) {}
 }

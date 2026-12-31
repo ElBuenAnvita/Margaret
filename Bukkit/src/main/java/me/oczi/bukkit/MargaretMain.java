@@ -5,13 +5,11 @@ import me.oczi.bukkit.other.exceptions.PluginInitializationException;
 import me.oczi.bukkit.storage.yaml.MargaretYamlStorage;
 import me.oczi.bukkit.utils.MessageUtils;
 import me.oczi.bukkit.utils.update.MargaretVersionChecker;
-import me.oczi.common.utils.CommonsUtils;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 
 public final class MargaretMain extends JavaPlugin {
   private static Plugin plugin;
@@ -19,7 +17,6 @@ public final class MargaretMain extends JavaPlugin {
   private static MargaretVersionChecker checker;
 
   private static boolean loadFailed;
-  private static boolean isCompatible;
 
   public MargaretMain() {
     plugin = this;
@@ -27,31 +24,8 @@ public final class MargaretMain extends JavaPlugin {
   }
 
   @Override
-  public void onLoad() {
-    isCompatible = CommonsUtils.isClassLoaded("com.google.gson.Gson");
-    if (isCompatible) {
-      try {
-        core.preInitPlugin();
-      } catch (IllegalAccessException |
-          InvocationTargetException |
-          IOException e) {
-        e.printStackTrace();
-        loadFailed = true;
-      }
-    }
-  }
-
-  @Override
   public void onEnable() {
-    if (!isCompatible) {
-      disableByIncompatibility();
-      return;
-    }
-    if (loadFailed) {
-      disableByFail("onLoad()");
-      return;
-    }
-
+    loadFailed = false;
     try {
       core.initPlugin();
       MessageUtils.console("Plugin enabled successfully.", true);
@@ -59,6 +33,7 @@ public final class MargaretMain extends JavaPlugin {
       e.printStackTrace();
       loadFailed = true;
       disableByFail("onEnable()");
+      return;
     }
 
     if (!MargaretYamlStorage.isUpdateCheck()) {
@@ -73,7 +48,6 @@ public final class MargaretMain extends JavaPlugin {
         MessageUtils.console("A new version is available! ({0})", true,
             checker.getRelease().getVersion());
         MessageUtils.console("Github URL: {0}", true,
-            // Hardcoded /releases for github
             getDescription().getWebsite() + "/releases");
       } else {
         MessageUtils.console("No new versions found.", true);
@@ -81,13 +55,6 @@ public final class MargaretMain extends JavaPlugin {
     } catch (CheckUpdateException e) {
       e.printStackTrace();
     }
-  }
-
-  public void disableByIncompatibility() {
-    getLogger().warning("Server doesn't support Google's gson library.");
-    getLogger().warning("this will probably due to a outdated version of Spigot or derived.");
-    getLogger().warning("Please, use Spigot 1.8.8 or superior for this plugin.");
-    getPluginLoader().disablePlugin(this);
   }
 
   public void disableByFail(String phase) {
@@ -98,11 +65,6 @@ public final class MargaretMain extends JavaPlugin {
 
   @Override
   public void onDisable() {
-    if (!isCompatible ||
-        !CommonsUtils.isClassLoaded("net.kyori.text")) {
-      getLogger().info("Plugin disabled.");
-      return;
-    }
     if (!loadFailed) {
       core.disablePlugin();
     }
@@ -113,8 +75,12 @@ public final class MargaretMain extends JavaPlugin {
   public File createAndGetFile(String filename)
       throws IOException {
     File file = new File(getDataFolder(), filename);
-    file.mkdirs();
-    if (!file.exists()) { file.createNewFile(); }
+    if (file.getParentFile() != null) {
+      file.getParentFile().mkdirs();
+    }
+    if (!file.exists()) {
+      file.createNewFile();
+    }
     return file;
   }
 

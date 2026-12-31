@@ -1,21 +1,20 @@
 package me.oczi.bukkit.utils;
 
-import me.fixeddev.commandflow.Namespace;
-import me.fixeddev.commandflow.bukkit.BukkitCommandManager;
-import me.fixeddev.commandflow.command.Command;
-import me.fixeddev.commandflow.part.CommandPart;
-import me.fixeddev.commandflow.part.PartsWrapper;
-import me.fixeddev.commandflow.part.SinglePartWrapper;
-import me.fixeddev.commandflow.part.defaults.SubCommandPart;
-import me.fixeddev.commandflow.translator.Translator;
+import team.unnamed.commandflow.Namespace;
+import team.unnamed.commandflow.bukkit.BukkitCommonConstants;
+import team.unnamed.commandflow.command.Command;
+import team.unnamed.commandflow.part.CommandPart;
+import team.unnamed.commandflow.part.PartsWrapper;
+import team.unnamed.commandflow.part.SinglePartWrapper;
+import team.unnamed.commandflow.part.defaults.SubCommandPart;
+import team.unnamed.commandflow.translator.Translator;
 import me.oczi.bukkit.MargaretMain;
 import me.oczi.bukkit.PluginCore;
 import me.oczi.bukkit.internal.commandflow.CommandFlow;
 import me.oczi.bukkit.objects.player.MargaretPlayer;
 import me.oczi.common.utils.CommonsUtils;
-import net.kyori.text.Component;
-import net.kyori.text.TextComponent;
-import org.apache.commons.lang.StringUtils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +25,7 @@ public interface Commands {
 
   static CommandSender toSender(Namespace namespace) {
     return namespace.getObject(CommandSender.class,
-        BukkitCommandManager.SENDER_NAMESPACE);
+        BukkitCommonConstants.SENDER_NAMESPACE);
   }
 
   static void composeHelpCommand(CommandSender sender,
@@ -94,7 +93,7 @@ public interface Commands {
                               String node,
                               String extraMessage,
                               boolean showParent) {
-    String capitalize = StringUtils
+    String capitalize = CommonsUtils
         .capitalize(node.isEmpty()
             ? "margaret"
             : node);
@@ -106,7 +105,7 @@ public interface Commands {
       TextComponent nodeComponent =
           composeParentNode(parent, node, showParent);
       TextComponent commandComponent =
-          TextComponent.of(command.getName());
+          Component.text(command.getName());
       Component description = getTranslatedDescription(command);
       MessageUtils.composeInteractive(sender,
           Messages.COMMAND_LIST_ENTRY,
@@ -127,16 +126,14 @@ public interface Commands {
                                          String node,
                                          boolean showParent) {
     TextComponent.Builder builder = showParent
-        ? TextComponent.builder(parent)
+        ? Component.text().content(parent)
         : MessageUtils.messageBuilder(Messages.HIDDEN_NODE)
         .hoverEvent(
             MessageUtils.hoverTextOf(
                 Messages.HIDDEN_NODE_DESC,
                 parent));
     if (!node.isEmpty()) {
-      builder
-          .append(" ")
-          .append(node);
+      builder.append(Component.text(" " + node));
     }
     return builder.build();
   }

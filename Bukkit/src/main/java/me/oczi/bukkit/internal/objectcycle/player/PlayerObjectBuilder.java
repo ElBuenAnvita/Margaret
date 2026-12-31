@@ -13,7 +13,6 @@ import me.oczi.bukkit.objects.player.MargaretPlayerImpl;
 import me.oczi.bukkit.objects.player.MargaretPlayerMeta;
 import me.oczi.bukkit.objects.player.PlayerData;
 import me.oczi.bukkit.other.ProposalWriter;
-import me.oczi.bukkit.other.exceptions.PlayerVerificationException;
 import me.oczi.bukkit.storage.yaml.MargaretYamlStorage;
 import me.oczi.bukkit.utils.DefaultGender;
 import me.oczi.bukkit.utils.EmptyObjects;
@@ -21,10 +20,7 @@ import me.oczi.bukkit.utils.MessageUtils;
 import me.oczi.bukkit.utils.Partnerships;
 import me.oczi.bukkit.utils.settings.EnumSetting;
 import me.oczi.bukkit.utils.settings.PlayerSettings;
-import me.oczi.common.api.mojang.MojangAccount;
 import me.oczi.common.exceptions.SQLCastException;
-import me.oczi.common.request.mojang.AsyncMojangResolver;
-import me.oczi.common.request.mojang.MojangResolver;
 import me.oczi.common.storage.sql.dsl.result.SqlObject;
 import me.oczi.common.utils.CommonsUtils;
 import me.oczi.common.utils.Statements;
@@ -34,9 +30,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
 public class PlayerObjectBuilder {
@@ -54,13 +47,10 @@ public class PlayerObjectBuilder {
           .stream()
           .map(EnumSetting::getDefaultValue)
           .collect(Collectors.toList());
-  private final AsyncMojangResolver resolver;
 
   public PlayerObjectBuilder(PluginCore core) {
     this.core = core;
     this.dbTasks = core.getDatabaseTask();
-    this.resolver = MojangResolver.newAsyncResolver(
-        Executors.newSingleThreadExecutor());
   }
 
   public MargaretPlayer createMargaretPlayer(PlayerData playerData,
@@ -69,7 +59,8 @@ public class PlayerObjectBuilder {
         proposalTimeout,
         Caffeine.newBuilder()
             .maximumSize(maxProposals)
-            .writer(new ProposalWriter()));
+            .removalListener(new ProposalWriter())
+            .executor(Runnable::run));
     return new MargaretPlayerImpl(playerData, metaSettings, cacheSet);
   }
 
@@ -79,7 +70,7 @@ public class PlayerObjectBuilder {
     PlayerData playerData;
     if (CommonsUtils.isNullOrEmpty(databaseMeta)) {
       playerData = defaultPlayerData(player);
-      dbTasks.setupPlayerData(defaultPlayerData(player), daysToExpire);
+      dbTasks.setupPlayerData(playerData, daysToExpire);
     } else {
       dbTasks.updatePlayerExpire(uuid, daysToExpire);
       playerData = createPlayerData(player, databaseMeta);
@@ -107,9 +98,12 @@ public class PlayerObjectBuilder {
     Statements.checkObjects(
         "Metadata is null.",
         name, partnerId, gender);
-    String playerName = MargaretYamlStorage.isPlayerAuthentication()
-        ? checkName(player, name.getString())
-        : updateNameAndGet(player.getUniqueId(), name.getString());
+
+    String storedName = name.getString();
+    String currentName = player.getName();
+    String playerName = currentName.equals(storedName)
+        ? storedName
+        : updateNameAndGet(player.getUniqueId(), currentName);
     Partnership partnership = createPartner(
         player,
         partnerId.getString());
@@ -120,40 +114,8 @@ public class PlayerObjectBuilder {
         gender.getString());
   }
 
-  private String checkName(Player player, String playerNameDB) {
-    try {
-      if (!playerNameDB.equals(player.getName())) {
-        MojangAccount account = resolver.resolveAccount(player.getName());
-        if (!account.getName().equals(player.getName()) ||
-            !account.getId().equals(player.getUniqueId().toString())) {
-          throw new IllegalStateException(
-              String.format(
-                  "Player name not match in Mojang's api " +
-                      "(Player's UUID: %s, name: %s, " +
-                      "Mojang's Account UUID: %s, name: %s",
-                  player.getUniqueId(),
-                  player.getName(),
-                  account.getId(),
-                  account.getName()));
-        }
-
-        MessageUtils.debug("Update name " + playerNameDB +
-            " of UUID " + player.getUniqueId() +
-            " to " + player.getName());
-        return updateNameAndGet(
-            player.getUniqueId(),
-            account.getName());
-      }
-    } catch (InterruptedException |
-        ExecutionException |
-        TimeoutException |
-        IllegalStateException e) {
-      throw new PlayerVerificationException(e);
-    }
-    return null;
-  }
-
   private String updateNameAndGet(UUID uuid, String name) {
+    MessageUtils.debug("Update name of UUID " + uuid + " to " + name);
     dbTasks.updatePlayerData("name",
         name,
         uuid);

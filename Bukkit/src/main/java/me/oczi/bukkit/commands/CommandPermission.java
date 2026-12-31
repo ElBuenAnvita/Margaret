@@ -1,7 +1,7 @@
 package me.oczi.bukkit.commands;
 
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
 import me.oczi.bukkit.internal.commandflow.CommandFlow;
 import me.oczi.bukkit.objects.collections.PartnershipPermissionSet;
 import me.oczi.bukkit.objects.partnership.Partnership;

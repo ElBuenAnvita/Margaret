@@ -1,12 +1,14 @@
 package me.oczi.bukkit.objects.id;
 
-import org.apache.commons.lang.RandomStringUtils;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * {@link ID} implementation
- * with Apache's {@link RandomStringUtils}.
+ * {@link ID} implementation generating random alphanumeric IDs.
  */
 public final class ApacheID implements ID {
+  private static final char[] ALPHANUMERIC =
+      "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".toCharArray();
+
   private final int stringSize;
   private String id;
 
@@ -17,8 +19,12 @@ public final class ApacheID implements ID {
 
   @Override
   public void generateNewId() {
-    this.id = RandomStringUtils
-        .randomAlphanumeric(stringSize);
+    ThreadLocalRandom random = ThreadLocalRandom.current();
+    char[] buffer = new char[stringSize];
+    for (int i = 0; i < stringSize; i++) {
+      buffer[i] = ALPHANUMERIC[random.nextInt(ALPHANUMERIC.length)];
+    }
+    this.id = new String(buffer);
   }
 
   @Override

@@ -9,11 +9,10 @@ import me.oczi.bukkit.internal.database.DbTasks;
 import me.oczi.bukkit.objects.partnership.Partnership;
 import me.oczi.bukkit.objects.player.MargaretPlayer;
 import me.oczi.bukkit.utils.GenderManager;
-import me.oczi.common.dependency.Dependency;
+import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import org.bukkit.event.Event;
 
 import java.io.File;
-import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
 
@@ -88,16 +87,10 @@ public interface PluginCore {
   File getDataFolder();
 
   /**
-   * Get lib folder of plugin
-   * @return folder.
+   * Get Adventure audiences provider for Bukkit.
+   * @return BukkitAudiences instance.
    */
-  File getLibFolder();
-
-  /**
-   * Get loaded dependencies of plugin.
-   * @return Dependencies.
-   */
-  List<Dependency> getLoadedDependencies();
+  BukkitAudiences getAudiences();
 
   /**
    * Get command manager of plugin.

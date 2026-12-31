@@ -1,42 +1,48 @@
 package me.oczi.bukkit.utils;
 
-import me.oczi.bukkit.other.exceptions.SoundNotFoundException;
-import me.oczi.common.utils.CommonsUtils;
-import org.bukkit.Sound;
+import org.bukkit.Bukkit;
 
 /**
- * List of the sounds used in the plugin.
- * Based on: https://gist.github.com/NiklasEi/7bd0ffd136f8459df0940e4501d47a8a
+ * List of Minecraft sound keys used by the plugin.
+ * Uses string sound keys for cross-version compatibility (1.12.2 - 1.21.11)
+ * without relying on {@link org.bukkit.Sound} enum constants removed/changed in 1.21+.
  */
 public enum VersionSound {
-  ORB_PICKUP("ORB_PICKUP", "ENTITY_EXPERIENCE_ORB_PICKUP"),
-  LEVEL_UP("LEVEL_UP", "ENTITY_PLAYER_LEVELUP"),
-  BURP("BURP", "ENTITY_PLAYER_BURP"),
-  NOTE_PLING("NOTE_PLING", "BLOCK_NOTE_PLING", "BLOCK_NOTE_BLOCK_PLING");
+  ORB_PICKUP("entity.experience_orb.pickup", "entity.experience_orb.pickup"),
+  LEVEL_UP("entity.player.levelup", "entity.player.levelup"),
+  BURP("entity.player.burp", "entity.player.burp"),
+  NOTE_PLING("block.note.pling", "block.note_block.pling");
 
-  private final String[] sounds;
-  private Sound cache;
+  private final String legacyKey;
+  private final String modernKey;
 
-  VersionSound(String... sounds) {
-    this.sounds = sounds;
+  VersionSound(String legacyKey, String modernKey) {
+    this.legacyKey = legacyKey;
+    this.modernKey = modernKey;
   }
 
-  public Sound getBukkitSound() {
-    return loadSound();
+  public String getSoundKey() {
+    return getSoundKey(Bukkit.getBukkitVersion());
   }
 
-  public Sound loadSound() {
-    if (cache != null) {
-      return cache;
-    } else {
-      for (String sound : sounds) {
-        if (CommonsUtils.enumExist(sound, Sound.class)) {
-          return cache = Sound.valueOf(sound);
-        }
-      }
+  public String getSoundKey(String bukkitVersion) {
+    return isLegacyVersion(bukkitVersion) ? legacyKey : modernKey;
+  }
+
+  static boolean isLegacyVersion(String bukkitVersion) {
+    if (bukkitVersion == null || bukkitVersion.isEmpty()) {
+      return false;
     }
-
-    throw new SoundNotFoundException(
-        "Sound " + name() + " not found in org.bukkit.Sound");
+    String[] parts = bukkitVersion.split("-")[0].split("\\.");
+    if (parts.length < 2) {
+      return false;
+    }
+    try {
+      int major = Integer.parseInt(parts[0]);
+      int minor = Integer.parseInt(parts[1]);
+      return major == 1 && minor < 13;
+    } catch (NumberFormatException ignored) {
+      return false;
+    }
   }
 }

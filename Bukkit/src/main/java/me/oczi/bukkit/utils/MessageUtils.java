@@ -2,19 +2,19 @@ package me.oczi.bukkit.utils;
 
 import com.google.common.base.Strings;
 import me.oczi.bukkit.MargaretMain;
+import me.oczi.bukkit.PluginCore;
 import me.oczi.bukkit.objects.partnership.Partnership;
 import me.oczi.bukkit.objects.player.MargaretPlayer;
 import me.oczi.bukkit.storage.yaml.MargaretYamlStorage;
 import me.oczi.common.api.collections.TypePair;
 import me.oczi.common.utils.CommonsUtils;
-import net.kyori.text.Component;
-import net.kyori.text.TextComponent;
-import net.kyori.text.adapter.bukkit.TextAdapter;
-import net.kyori.text.event.ClickEvent;
-import net.kyori.text.event.HoverEvent;
-import net.kyori.text.format.TextColor;
-import net.kyori.text.serializer.legacy.LegacyComponentSerializer;
-import org.apache.commons.lang.ArrayUtils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
@@ -38,7 +38,7 @@ public interface MessageUtils {
    */
   static void broadcast(Object message, boolean prefix) {
     broadcast(message, prefix,
-        ArrayUtils.EMPTY_OBJECT_ARRAY);
+        CommonsUtils.EMPTY_OBJECT_ARRAY);
   }
 
   /**
@@ -62,7 +62,7 @@ public interface MessageUtils {
    * @param prefix Prefix use.
    */
   static void console(Object message, boolean prefix) {
-    console(message, prefix, ArrayUtils.EMPTY_OBJECT_ARRAY);
+    console(message, prefix, CommonsUtils.EMPTY_OBJECT_ARRAY);
   }
 
   /**
@@ -90,7 +90,7 @@ public interface MessageUtils {
                       Object message,
                       boolean prefix) {
     compose(sender, message, prefix,
-        ArrayUtils.EMPTY_OBJECT_ARRAY);
+        CommonsUtils.EMPTY_OBJECT_ARRAY);
   }
 
   /**
@@ -119,7 +119,7 @@ public interface MessageUtils {
                       Object message,
                       boolean prefix) {
     compose(sender, message, prefix,
-        ArrayUtils.EMPTY_OBJECT_ARRAY);
+        CommonsUtils.EMPTY_OBJECT_ARRAY);
   }
 
   /**
@@ -148,7 +148,7 @@ public interface MessageUtils {
                       Object message,
                       boolean prefix) {
     compose(sender, message, prefix,
-        ArrayUtils.EMPTY_OBJECT_ARRAY);
+        CommonsUtils.EMPTY_OBJECT_ARRAY);
   }
 
   /**
@@ -179,7 +179,7 @@ public interface MessageUtils {
                       boolean prefix,
                       MargaretSound sound) {
     compose(sender, message, prefix, sound,
-        ArrayUtils.EMPTY_OBJECT_ARRAY);
+        CommonsUtils.EMPTY_OBJECT_ARRAY);
   }
 
   /**
@@ -320,7 +320,12 @@ public interface MessageUtils {
   }
 
   static void sendMessage(CommandSender sender, Component send) {
-    TextAdapter.sendComponent(sender, send);
+    PluginCore core = MargaretMain.getCore();
+    if (core != null && core.getAudiences() != null) {
+      core.getAudiences().sender(sender).sendMessage(send);
+    } else {
+      sender.sendMessage(toLegacy(send));
+    }
   }
 
   static void sendMessage(MargaretPlayer sender, String send) {
@@ -370,10 +375,12 @@ public interface MessageUtils {
     Bukkit.broadcastMessage(toLegacy(send));
   }
 
+  static TextComponent fromLegacy(String text) {
+    return LegacyComponentSerializer.legacySection().deserialize(text);
+  }
+
   static String toLegacy(Component textComponent) {
-    return LegacyComponentSerializer
-        .INSTANCE
-        .serialize(textComponent);
+    return LegacyComponentSerializer.legacySection().serialize(textComponent);
   }
 
   static void sendBroadcast(String send) {
@@ -381,12 +388,12 @@ public interface MessageUtils {
   }
 
   static TextComponent messageOf(Messages message) {
-    return TextComponent.of(getMessageTranslated(message));
+    return fromLegacy(getMessageTranslated(message));
   }
 
   static TextComponent messageOf(Messages message,
                                  TextColor color) {
-    return TextComponent.of(getMessageTranslated(message))
+    return fromLegacy(getMessageTranslated(message))
         .color(color);
   }
 
@@ -399,7 +406,7 @@ public interface MessageUtils {
 
   static TextComponent messageOf(Messages message,
                                  TextColor color,
-                                 HoverEvent hoverEvent) {
+                                 HoverEvent<Component> hoverEvent) {
     return messageOf(message, color)
         .hoverEvent(hoverEvent);
   }
@@ -414,14 +421,14 @@ public interface MessageUtils {
 
   static TextComponent messageOf(Messages message,
                                  TextColor color,
-                                 HoverEvent showText,
+                                 HoverEvent<Component> showText,
                                  String executeCommand) {
     return messageOf(message, color, showText)
         .clickEvent(ClickEvent.runCommand(executeCommand));
   }
 
   static TextComponent.Builder messageBuilder(Messages message) {
-    return TextComponent.builder(getMessageTranslated(message));
+    return Component.text().append(fromLegacy(getMessageTranslated(message)));
   }
 
   static TextComponent.Builder messageBuilder(Messages message,
@@ -434,10 +441,10 @@ public interface MessageUtils {
     return messageBuilder(message, color.getDefaultTextColor());
   }
 
-  static HoverEvent hoverTextOf(Messages message, Object... objects) {
+  static HoverEvent<Component> hoverTextOf(Messages message, Object... objects) {
     String text = getMessageTranslated(message);
     text = CommonsUtils.formatPlaceholder(text, objects);
-    return HoverEvent.showText(TextComponent.of(text));
+    return HoverEvent.showText(fromLegacy(text));
   }
 
   static void warning(String string) {
@@ -517,9 +524,10 @@ public interface MessageUtils {
     TextComponent.Builder builder = newBuilder(prefix);
     String send = processMessage(message);
     builder.append(
-        objects.length > 0
-            ? CommonsUtils.formatPlaceholder(send, objects)
-            : send);
+        fromLegacy(
+            objects.length > 0
+                ? CommonsUtils.formatPlaceholder(send, objects)
+                : send));
     return toLegacy(builder
         .colorIfAbsent(MargaretColor.BASE.getDefaultTextColor())
         .build());
@@ -558,9 +566,9 @@ public interface MessageUtils {
   }
 
   static TextComponent.Builder newBuilder(boolean prefix) {
-    TextComponent.Builder builder = TextComponent.builder();
+    TextComponent.Builder builder = Component.text();
     if (prefix) {
-      builder.append(processPrefix());
+      builder.append(fromLegacy(processPrefix()));
     }
     return builder;
   }
@@ -572,7 +580,7 @@ public interface MessageUtils {
 
   static TextComponent formatComponent(String base,
                                        List<? extends Component> components) {
-    TextComponent.Builder builder = TextComponent.builder();
+    TextComponent.Builder builder = Component.text();
     String format = "{%s}";
     for (int i = 0; i < components.size(); i++) {
       Component component = components.get(i);
@@ -585,11 +593,11 @@ public interface MessageUtils {
       String start = base.substring(0, position);
       // Sum +3 to pass placeholder
       base = base.substring(position + 3);
-      builder.append(start)
+      builder.append(fromLegacy(start))
           .append(component);
     }
     return builder
-        .append(base)
+        .append(fromLegacy(base))
         .build();
   }
 
@@ -661,11 +669,12 @@ public interface MessageUtils {
         : translated;
   }
 
-  static TextColor asTextColor(ChatColor chatColor) {
-    return TextColor.valueOf(chatColor.name());
+  static NamedTextColor asTextColor(ChatColor chatColor) {
+    NamedTextColor color = NamedTextColor.NAMES.value(chatColor.name().toLowerCase());
+    return color != null ? color : NamedTextColor.GRAY;
   }
 
-  static TextColor getTextColorOf(MargaretColor margaretColor) {
+  static NamedTextColor getTextColorOf(MargaretColor margaretColor) {
     FileConfiguration colorConfig = MargaretYamlStorage
         .getMessageColorsConfig();
     if (colorConfig == null) {
@@ -673,10 +682,11 @@ public interface MessageUtils {
     }
     String textColorName = colorConfig
         .getString(margaretColor.toString().toLowerCase());
-    return Strings.isNullOrEmpty(textColorName)
-        ? margaretColor.getDefaultTextColor()
-        : TextColor.valueOf(
-            textColorName.toUpperCase());
+    if (Strings.isNullOrEmpty(textColorName)) {
+      return margaretColor.getDefaultTextColor();
+    }
+    NamedTextColor color = NamedTextColor.NAMES.value(textColorName.toLowerCase());
+    return color != null ? color : margaretColor.getDefaultTextColor();
   }
 
   static ChatColor getChatColorOf(MargaretColor margaretColor) {

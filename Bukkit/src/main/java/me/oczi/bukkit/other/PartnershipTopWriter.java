@@ -1,13 +1,13 @@
 package me.oczi.bukkit.other;
 
-import com.github.benmanes.caffeine.cache.CacheWriter;
 import com.github.benmanes.caffeine.cache.RemovalCause;
+import com.github.benmanes.caffeine.cache.RemovalListener;
 import me.oczi.bukkit.objects.collections.PartnershipTop;
 import me.oczi.bukkit.objects.player.PlayerDataPair;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class PartnershipTopWriter implements CacheWriter<Integer, PlayerDataPair> {
+public class PartnershipTopWriter implements RemovalListener<Integer, PlayerDataPair> {
   private final PartnershipTop top;
 
   public PartnershipTopWriter(PartnershipTop top) {
@@ -15,10 +15,9 @@ public class PartnershipTopWriter implements CacheWriter<Integer, PlayerDataPair
   }
 
   @Override
-  public void write(@NonNull Integer key, @NonNull PlayerDataPair value) {}
-
-  @Override
-  public void delete(@NonNull Integer key, @Nullable PlayerDataPair value, @NonNull RemovalCause cause) {
+  public void onRemoval(@Nullable Integer key,
+                        @Nullable PlayerDataPair value,
+                        @NotNull RemovalCause cause) {
     top.clearPages();
   }
 }

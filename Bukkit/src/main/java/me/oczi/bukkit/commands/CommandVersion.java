@@ -1,12 +1,13 @@
 package me.oczi.bukkit.commands;
 
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
 import me.oczi.bukkit.objects.player.MargaretPlayer;
 import me.oczi.bukkit.utils.*;
-import net.kyori.text.TextComponent;
-import net.kyori.text.event.ClickEvent;
-import net.kyori.text.format.TextDecoration;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -48,7 +49,7 @@ public class CommandVersion implements CommandClass {
       PluginDescriptionFile description) {
     String website = description.getWebsite();
     MargaretColor color = MargaretColor.IMPORTANT;
-    return TextComponent.of(website)
+    return Component.text(website)
         .color(color.getDefaultTextColor())
         .decoration(TextDecoration.UNDERLINED, true)
         .clickEvent(ClickEvent.openUrl(website))

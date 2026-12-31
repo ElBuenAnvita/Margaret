@@ -1,10 +1,10 @@
 package me.oczi.bukkit.commands;
 
 import com.google.common.collect.Lists;
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
-import me.fixeddev.commandflow.annotated.annotation.OptArg;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.annotation.OptArg;
+import team.unnamed.commandflow.annotated.annotation.Sender;
 import me.oczi.bukkit.internal.MemoryManager;
 import me.oczi.bukkit.internal.commandflow.CommandFlow;
 import me.oczi.bukkit.objects.Gender;
@@ -21,8 +21,8 @@ import me.oczi.bukkit.utils.*;
 import me.oczi.bukkit.utils.settings.EnumSetting;
 import me.oczi.bukkit.utils.settings.PlayerSettings;
 import me.oczi.common.utils.CommonsUtils;
-import net.kyori.text.TextComponent;
-import net.kyori.text.event.ClickEvent;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
@@ -207,7 +207,7 @@ public class CommandList implements CommandClass {
       }
       boolean isNotSetting = !isSetting;
       String negateSetting = colorizeBoolean(isNotSetting) + String.valueOf(isNotSetting);
-      TextComponent component = TextComponent.of(settingName)
+      TextComponent component = MessageUtils.fromLegacy(settingName)
           .clickEvent(
               ClickEvent.runCommand(
                   "/mr setting " + setting.getName()))

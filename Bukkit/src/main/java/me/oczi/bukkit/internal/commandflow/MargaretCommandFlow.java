@@ -1,10 +1,5 @@
 package me.oczi.bukkit.internal.commandflow;
 
-import me.fixeddev.commandflow.CommandManager;
-import me.fixeddev.commandflow.annotated.AnnotatedCommandTreeBuilder;
-import me.fixeddev.commandflow.annotated.part.PartInjector;
-import me.fixeddev.commandflow.command.Command;
-import me.fixeddev.commandflow.translator.Translator;
 import me.oczi.bukkit.PluginCore;
 import me.oczi.bukkit.commands.CommandMain;
 import me.oczi.bukkit.internal.commandflow.components.MargaretCommandManager;
@@ -14,6 +9,11 @@ import me.oczi.bukkit.internal.commandflow.components.MargaretUsageBuilder;
 import me.oczi.bukkit.internal.commandflow.parts.SingletonPart;
 import me.oczi.bukkit.utils.Commands;
 import org.bukkit.plugin.java.JavaPlugin;
+import team.unnamed.commandflow.CommandManager;
+import team.unnamed.commandflow.annotated.AnnotatedCommandTreeBuilder;
+import team.unnamed.commandflow.annotated.part.PartInjector;
+import team.unnamed.commandflow.command.Command;
+import team.unnamed.commandflow.translator.Translator;
 
 import java.util.Map;
 import java.util.Set;
@@ -29,12 +29,8 @@ public class MargaretCommandFlow implements CommandFlow {
 
   public MargaretCommandFlow(PluginCore core,
                              JavaPlugin plugin) {
-    this(core, plugin.getName());
-  }
-
-  public MargaretCommandFlow(PluginCore core, String name) {
     this.translator = new MargaretTranslator();
-    this.commandManager = new MargaretCommandManager(name);
+    this.commandManager = new MargaretCommandManager(plugin);
     this.commandManager.setUsageBuilder(new MargaretUsageBuilder());
     this.commandManager.setTranslator(translator);
     this.injector = MargaretModule.newInjector(core);
@@ -42,7 +38,7 @@ public class MargaretCommandFlow implements CommandFlow {
 
   @Override
   public void init() {
-    // Bind himself
+    // Bind itself
     this.injector.bindPart(
         CommandFlow.class,
         SingletonPart.of(this));

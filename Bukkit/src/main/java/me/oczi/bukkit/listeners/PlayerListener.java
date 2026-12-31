@@ -8,12 +8,14 @@ import me.oczi.bukkit.utils.Partnerships;
 import me.oczi.bukkit.utils.settings.PartnershipSetting;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.UUID;
 
@@ -55,8 +57,8 @@ public class PlayerListener implements Listener {
     MargaretPlayer margaretPlayer2 =
         MargaretPlayers.getAsMargaretPlayer(uuid);
     if (margaretPlayer2.isSetting(PartnershipSetting.ALLOW_MOUNT)) {
-      if (player1.getPassenger() == null) {
-        player2.setPassenger(player1);
+      if (player2.getPassengers().isEmpty() && player1.getVehicle() == null) {
+        player2.addPassenger(player1);
       }
     }
   }
@@ -66,23 +68,52 @@ public class PlayerListener implements Listener {
     if (!(e.getEntity() instanceof Player)) {
       return;
     }
-    Player player1 = (Player) e.getEntity();
-    MargaretPlayer margaretPlayer1 = MargaretPlayers
-        .getAsMargaretPlayer(player1);
-    if (!margaretPlayer1.havePartner()) {
+    Player attacker = resolveAttacker(e.getDamager());
+    if (attacker == null) {
+      return;
+    }
+    Player victim = (Player) e.getEntity();
+    MargaretPlayer margaretVictim = MargaretPlayers
+        .getAsMargaretPlayer(victim);
+    if (!margaretVictim.havePartner()) {
       return;
     }
 
-    Partnership partnership = margaretPlayer1.getPartnership();
-    UUID partnerUuid = Partnerships.foundUuidOfPartner(margaretPlayer1);
-    MargaretPlayer margaretPlayer2 = MargaretPlayers
-        .getAsMargaretPlayer(partnerUuid);
-    if (margaretPlayer2.isEmpty()) {
+    UUID partnerUuid = Partnerships.foundUuidOfPartner(margaretVictim);
+    if (!attacker.getUniqueId().equals(partnerUuid)) {
       return;
     }
-    if (partnership.hasPermission(PartnershipPermission.PVP) &&
-        !margaretPlayer2.isSetting(PartnershipSetting.ALLOW_PVP)) {
+
+    Partnership partnership = margaretVictim.getPartnership();
+    MargaretPlayer margaretAttacker = MargaretPlayers
+        .getAsMargaretPlayer(partnerUuid);
+    if (margaretAttacker.isEmpty()) {
+      return;
+    }
+    if (shouldCancelPartnerPvp(
+        partnership.hasPermission(PartnershipPermission.PVP),
+        margaretVictim.isSetting(PartnershipSetting.ALLOW_PVP),
+        margaretAttacker.isSetting(PartnershipSetting.ALLOW_PVP))) {
       e.setCancelled(true);
     }
+  }
+
+  static Player resolveAttacker(Entity damager) {
+    if (damager instanceof Player) {
+      return (Player) damager;
+    }
+    if (damager instanceof Projectile) {
+      ProjectileSource shooter = ((Projectile) damager).getShooter();
+      if (shooter instanceof Player) {
+        return (Player) shooter;
+      }
+    }
+    return null;
+  }
+
+  static boolean shouldCancelPartnerPvp(boolean hasPvpPermission,
+                                        boolean victimAllowsPvp,
+                                        boolean attackerAllowsPvp) {
+    return hasPvpPermission && (!victimAllowsPvp || !attackerAllowsPvp);
   }
 }
